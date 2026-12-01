@@ -1,0 +1,7 @@
+{
+  "name": "rave-ml-map",
+  "compatibility_date": "2025-06-01",
+  // Static site only: everything in public/ is served as-is
+  "assets": { "directory": "./public" },
+  "routes": [{ "pattern": "rave.owenferg.com", "custom_domain": true }]
+}
