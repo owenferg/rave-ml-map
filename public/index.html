@@ -62,10 +62,6 @@
     .wp-card:hover .wp-more { text-decoration: underline; }
     .wp-card.wp-empty .wp-extract { color: var(--wp-subtle); -webkit-mask-image: none; mask-image: none; padding-bottom: 16px; }
 
-    /* ---- Leader line from the text to the place ---- */
-    #leader { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-    #leader polyline { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: miter;
-      filter: drop-shadow(0 0 3px rgba(0,0,0,.8)); transition: opacity .4s; }
     .dot {
       width: 22px; height: 22px; border-radius: 50%;
       background: var(--accent); border: 3px solid #fff;
@@ -73,30 +69,31 @@
       transition: opacity .4s;
     }
 
-    /* ---- Bottom-left: now playing (floating, no card) ---- */
-    #player {
-      position: absolute; left: 28px; bottom: 28px; max-width: calc(100vw - 48px);
-      display: flex; gap: 20px; align-items: center; text-shadow: var(--halo);
+    /* ---- Bottom-left: now playing, in the same Wikipedia-style card ---- */
+    #player.wp-card {
+      position: absolute; left: 28px; bottom: 28px; width: 420px; max-width: calc(100vw - 48px);
+      display: flex;
     }
-    #cover {
-      width: 180px; height: 180px; flex: none; object-fit: cover;
-      background: var(--accent-soft); box-shadow: 0 4px 24px rgba(0,0,0,.7);
+    /* Cover sits flush against the card edge, like the Wikipedia thumbnail */
+    #cover { width: 150px; height: 150px; flex: none; object-fit: cover; background: #202122; display: block; }
+    #track { flex: 1; display: flex; flex-direction: column; min-width: 0; padding: 16px 16px 0; }
+    #song { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.3; }
+    #artist { margin-top: 4px; font-size: 14px; line-height: 1.6; }
+    #album { font-size: 14px; line-height: 1.6; color: var(--wp-subtle); }
+    #song, #artist, #album { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #controls {
+      margin-top: auto; display: flex; align-items: center; gap: 2px;
+      padding: 6px 0 6px; border-top: 1px solid var(--wp-border);
     }
-    #track { display: flex; flex-direction: column; min-width: 0; max-width: 320px; }
-    #song { margin: 0; font-size: 34px; font-weight: 800; line-height: 1.05; }
-    #artist, #album { font-size: 19px; }
-    #artist { margin-top: 8px; }
-    #album { color: var(--muted); }
-    #controls { padding-top: 14px; display: flex; align-items: center; gap: 6px; margin-left: -8px; }
     #controls button {
-      width: 40px; height: 36px; border: none; border-radius: 0; padding: 0;
+      width: 32px; height: 28px; border: none; border-radius: 0; padding: 0;
       display: flex; align-items: center; justify-content: center;
-      background: transparent; color: var(--ink);
+      background: transparent; color: var(--wp-link);
     }
-    #controls svg { width: 24px; height: 24px; filter: drop-shadow(0 1px 3px rgba(0,0,0,.8)); }
-    #controls button:hover:not(:disabled) { color: var(--accent); }
-    #controls button:disabled { opacity: .3; cursor: default; }
-    #counter { font-size: 13px; color: var(--muted); margin-left: 4px; }
+    #controls svg { width: 18px; height: 18px; }
+    #controls button:hover:not(:disabled) { color: var(--wp-text); }
+    #controls button:disabled { color: var(--wp-subtle); opacity: .4; cursor: default; }
+    #counter { order: -1; margin-right: auto; font-size: 13px; color: var(--wp-subtle); }
 
     /* ---- Top-right: last.fm user ---- */
     #user {
@@ -141,12 +138,12 @@
       .wp-card .wp-thumb-top { height: 110px; }
       .wp-card .wp-extract { max-height: calc(16px + 1.6em * 4); }
       #place h1 { font-size: 20px; }
-      #player { left: 16px; right: 16px; bottom: 16px; gap: 14px; }
-      #cover { width: 104px; height: 104px; }
-      #song { font-size: 22px; }
-      #artist, #album { font-size: 15px; }
-      #leader { display: none; }
-      #user { top: auto; bottom: calc(16px + 104px + 20px); right: 16px; font-size: 15px; padding: 6px 14px 6px 10px; }
+      #player.wp-card { left: 16px; right: 16px; bottom: 16px; width: auto; }
+      #cover { width: 110px; height: 110px; }
+      #track { padding: 12px 12px 0; }
+      #song { font-size: 16px; }
+      #artist, #album { font-size: 13px; }
+      #user { top: auto; bottom: calc(16px + 110px + 12px); right: 16px; font-size: 15px; padding: 6px 14px 6px 10px; }
       #user svg { width: 20px; height: 20px; }
       #splash form { padding: 28px 20px 20px; }
       #splash h2 { font-size: 22px; }
@@ -156,14 +153,13 @@
 </head>
 <body>
   <div id="map"></div>
-  <svg id="leader"><polyline points="" /></svg>
 
   <section id="place">
     <h1 id="place-name"></h1>
     <div id="wiki"></div>
   </section>
 
-  <section id="player">
+  <section id="player" class="wp-card">
     <img id="cover" alt="" />
     <div id="track">
       <h2 id="song"></h2>

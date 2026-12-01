@@ -220,8 +220,6 @@ function wikiCard(data, fallback) {
 // ---------------------------------------------------------------- the story
 const marker = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'dot' }) });
 let current = -1;
-let target = null;      // [lng, lat] the leader line points to
-let leaderOn = false;
 let currentOutline = null;
 
 // Songs already shown (index → location). Everything except the current song is drawn grey.
@@ -276,18 +274,19 @@ async function go(i) {
   });
   else $('wiki').replaceChildren();
 
-  // Map: hide the pointer while flying, show it once we arrive
-  setLeader(false);
+  // Map: hide the dot while flying, show it once we arrive
+  showDot(false);
   const loc = await locations[i];
   if (!still()) return;
   if (!loc) { $('place-name').textContent = p.place + ' (couldn’t locate)'; return; }
 
-  target = loc.center;
   currentOutline = loc.outline ? { type: 'Feature', geometry: loc.outline, properties: {} } : EMPTY;
   map.getSource('area')?.setData(currentOutline);
   visited.set(i, loc);
   map.getSource('visited')?.setData(visitedData());
-  marker.setLngLat(loc.center).addTo(map);
+  // Areas are shown by their outline alone; only point places get the dot
+  if (loc.outline) marker.remove();
+  else marker.setLngLat(loc.center).addTo(map);
 
   const opts = { padding: padding(), duration: 5000, essential: true };
   if (loc.bbox) {
@@ -295,35 +294,13 @@ async function go(i) {
   } else {
     map.flyTo({ ...opts, center: loc.center, zoom: p.zoom ?? loc.fallbackZoom ?? 10 });
   }
-  map.once('moveend', () => { if (still()) setLeader(true); });
+  map.once('moveend', () => { if (still()) showDot(true); });
 }
 
-// ---------------------------------------------------------------- leader line
-// From the bottom-right of the place panel: across, then angled down to the place.
-function setLeader(on) {
-  leaderOn = on;
-  const opacity = on ? 1 : 0;
-  document.querySelector('#leader polyline').style.opacity = opacity;
-  marker.getElement().style.opacity = opacity;
-  drawLeader();
+// The current place's dot fades in once the map arrives
+function showDot(on) {
+  marker.getElement().style.opacity = on ? 1 : 0;
 }
-
-function drawLeader() {
-  const line = document.querySelector('#leader polyline');
-  if (!leaderOn || !target) return line.setAttribute('points', '');
-  const panel = $('place').getBoundingClientRect();
-  const pt = map.project(target);
-  const sx = panel.right + 12, sy = panel.bottom - 16;
-  const dy = pt.y - sy;
-  // Elbow so the last stretch is a ~45° diagonal (like the sketch), but never behind the panel
-  const elbowX = Math.max(sx + 30, pt.x - Math.abs(dy));
-  const points = pt.x > sx + 30
-    ? [[sx, sy], [elbowX, sy], [pt.x, pt.y]]
-    : [[sx, sy], [pt.x, pt.y]];
-  line.setAttribute('points', points.map(p => p.join(',')).join(' '));
-}
-map.on('move', drawLeader);
-window.addEventListener('resize', drawLeader);
 
 // ---------------------------------------------------------------- manual controls
 $('prev').onclick = () => go(current - 1);
