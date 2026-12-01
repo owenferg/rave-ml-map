@@ -26,12 +26,12 @@ const PLAYLIST = [
   {
     song: 'Twelve Mile Train Tracks',
     artist: 'First Day Back',
-    // TODO: best guess. The band is from Santa Cruz; the coast rail line ends at
-    // Davenport, ~11-12 miles north of town. Ask the submitter at the reveal and fix.
-    place: 'Santa Cruz Branch Line, Davenport, California',
+    album: 'Forward',
+    // The band said live it's about the long line of train tracks near UC Santa Cruz
+    place: 'Train tracks near UC Santa Cruz, California',
     wiki: 'Santa Cruz Branch',
-    coords: [-122.1919, 37.0119],
-    zoom: 13,
+    coords: [-122.057389, 36.958444], // 36°57'30.4"N 122°03'26.6"W
+    zoom: 15.5,
     cover: 'https://i.scdn.co/image/ab67616d0000b27395be210d3b58d0796e577798',
     spotify: '2NEUltTtPJLgn4dOStFjGS'
   },
