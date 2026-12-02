@@ -95,21 +95,22 @@ map.on('style.load', () => {
     'fog-ground-blend': 0.5,
     'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 5, 1, 7, 0]
   });
-  // Places from earlier songs stay on the map in grey (drawn under the current one)
+  // Places from earlier songs stay on the map in grey (drawn under the current one and under map labels)
+  const firstLabel = 'water-names';
   map.addSource('visited', { type: 'geojson', data: visitedData() });
   map.addLayer({ id: 'visited-fill', type: 'fill', source: 'visited', filter: ['in', 'Polygon', ['geometry-type']],
-    paint: { 'fill-color': '#c4c7cc', 'fill-opacity': 0.1 } });
+    paint: { 'fill-color': '#c4c7cc', 'fill-opacity': 0.1 } }, firstLabel);
   map.addLayer({ id: 'visited-line', type: 'line', source: 'visited', filter: ['in', 'Polygon', ['geometry-type']],
-    paint: { 'line-color': '#c4c7cc', 'line-opacity': 0.75, 'line-width': 1.5 } });
+    paint: { 'line-color': '#c4c7cc', 'line-opacity': 0.75, 'line-width': 1.5 } }, firstLabel);
   map.addLayer({ id: 'visited-point', type: 'circle', source: 'visited', filter: ['==', ['geometry-type'], 'Point'],
     paint: { 'circle-radius': 6, 'circle-color': '#9aa0a6', 'circle-stroke-color': '#ffffff',
              'circle-stroke-width': 2, 'circle-stroke-opacity': 0.8 } });
 
   map.addSource('area', { type: 'geojson', data: EMPTY });
   map.addLayer({ id: 'area-fill', type: 'fill', source: 'area',
-    paint: { 'fill-color': '#e0218a', 'fill-opacity': 0.12 } });
+    paint: { 'fill-color': '#e0218a', 'fill-opacity': 0.12 } }, firstLabel);
   map.addLayer({ id: 'area-line', type: 'line', source: 'area',
-    paint: { 'line-color': '#e0218a', 'line-width': 2.5 } });
+    paint: { 'line-color': '#e0218a', 'line-width': 2.5 } }, firstLabel);
   if (currentOutline) map.getSource('area').setData(currentOutline);
 });
 
