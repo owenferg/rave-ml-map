@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Rave ML Map</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -25,11 +25,14 @@
     body { background: #000; font-family: 'Newsreader', Georgia, serif; color: var(--ink); overflow: hidden; }
     #map { background: radial-gradient(circle at center, #0b1a33 0%, #000 70%); }
     button { font: inherit; cursor: pointer; }
+    #hud { display: contents; }
 
     /* Dark, square map attribution */
     .maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib.maplibregl-compact { background: rgba(0,0,0,.6); border-radius: 0; }
     .maplibregl-ctrl-attrib a, .maplibregl-ctrl-attrib-inner { color: var(--muted); }
     .maplibregl-ctrl-attrib-button { filter: invert(1); }
+    /* Collapsed, it's just the round "i" button */
+    .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) { border-radius: 12px; }
 
     /* ---- Top-left: place name (floating) + Wikipedia page-preview card ---- */
     #place { position: absolute; top: 24px; left: 28px; width: 340px; max-width: calc(100vw - 48px); }
@@ -132,19 +135,53 @@
     #splash .buttons button[type=submit]:hover { filter: brightness(1.15); }
     #splash .buttons button:disabled { opacity: .6; cursor: wait; }
 
-    /* ---- Phones ---- */
+    /* ---- Phones: everything about the song stacks into one sheet along the bottom ---- */
     @media (max-width: 700px) {
-      #place { top: 16px; left: 16px; }
-      .wp-card .wp-thumb-top { height: 110px; }
-      .wp-card .wp-extract { max-height: calc(16px + 1.6em * 4); }
-      #place h1 { font-size: 20px; }
-      #player.wp-card { left: 16px; right: 16px; bottom: 16px; width: auto; }
-      #cover { width: 110px; height: 110px; }
-      #track { padding: 12px 12px 0; }
-      #song { font-size: 16px; }
-      #artist, #album { font-size: 13px; }
-      #user { top: auto; bottom: calc(16px + 110px + 12px); right: 16px; font-size: 15px; padding: 6px 14px 6px 10px; }
-      #user svg { width: 20px; height: 20px; }
+      #hud {
+        position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
+        padding: 0 10px calc(10px + env(safe-area-inset-bottom));
+      }
+      #place, #player.wp-card { position: static; width: auto; max-width: none; }
+      #place h1 { margin: 0 2px 6px; font-size: 18px; line-height: 1.2; }
+
+      /* Wikipedia card and player join into one card */
+      #wiki .wp-card { border-radius: 2px 2px 0 0; }
+      #hud:has(#wiki:not(:empty)) #player { border-radius: 0 0 2px 2px; border-top: 1px solid var(--wp-border); }
+
+      /* Compact Wikipedia card: picture always down the right side, small text so more of it fits */
+      #wiki .wp-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+      #wiki .wp-body { grid-column: 1; grid-row: 1; }
+      #wiki .wp-thumb-top, #wiki .wp-thumb-side { grid-column: 2; grid-row: 1; width: 76px; height: 0; min-height: 100%; }
+      #wiki .wp-footer { grid-column: 1 / -1; margin: 0 10px; padding: 2px 0 5px; border-top: none; font-size: 11px; }
+      #wiki .wp-brand { font-size: 12px; }
+      .wp-card .wp-extract { padding: 8px 10px 0; font-size: 12px; line-height: 1.45; max-height: calc(8px + 1.45em * 6); }
+      .wp-card.wp-empty .wp-extract { padding-bottom: 8px; }
+
+      /* Player: one row, with big tap targets on the right */
+      #cover { width: 60px; height: 60px; }
+      #track {
+        display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center;
+        column-gap: 2px; padding: 6px 4px 6px 10px;
+      }
+      #song, #artist, #album { grid-column: 1; }
+      #song { font-size: 14px; }
+      #artist { margin-top: 1px; }
+      #artist, #album { font-size: 12px; line-height: 1.35; }
+      #controls { grid-column: 2; grid-row: 1 / span 3; margin: 0; padding: 0; border: none; }
+      #controls button { width: 40px; height: 40px; }
+      #controls svg { width: 17px; height: 17px; }
+      #counter { margin-right: 2px; font-size: 11px; }
+
+      /* last.fm sits alone in the top-right corner */
+      #user {
+        top: calc(10px + env(safe-area-inset-top)); right: 10px; gap: 6px;
+        padding: 4px 10px 4px 7px; border-width: 1.5px; font-size: 13px;
+      }
+      #user svg { width: 15px; height: 15px; }
+
+      /* Keep the map attribution above the sheet instead of over the controls */
+      .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: var(--hud-height, 0px); }
+
       #splash form { padding: 28px 20px 20px; }
       #splash h2 { font-size: 22px; }
       #splash .buttons { gap: 10px; }
@@ -154,35 +191,38 @@
 <body>
   <div id="map"></div>
 
-  <section id="place">
-    <h1 id="place-name"></h1>
-    <div id="wiki"></div>
-  </section>
+  <!-- Desktop: panels float on their own. Phones: they stack into one sheet at the bottom. -->
+  <div id="hud">
+    <section id="place">
+      <h1 id="place-name"></h1>
+      <div id="wiki"></div>
+    </section>
 
-  <section id="player" class="wp-card">
-    <img id="cover" alt="" />
-    <div id="track">
-      <h2 id="song"></h2>
-      <div id="artist"></div>
-      <div id="album"></div>
-      <div id="controls">
-        <!-- Lucide "skip-back" / "skip-forward" icons (ISC licence) -->
-        <button id="prev" aria-label="Previous song">
-          <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="19 20 9 12 19 4 19 20" /><line x1="5" x2="5" y1="19" y2="5" />
-          </svg>
-        </button>
-        <button id="next" aria-label="Next song">
-          <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"
-               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polygon points="5 4 15 12 5 20 5 4" /><line x1="19" x2="19" y1="5" y2="19" />
-          </svg>
-        </button>
-        <span id="counter"></span>
+    <section id="player" class="wp-card">
+      <img id="cover" alt="" />
+      <div id="track">
+        <h2 id="song"></h2>
+        <div id="artist"></div>
+        <div id="album"></div>
+        <div id="controls">
+          <!-- Lucide "skip-back" / "skip-forward" icons (ISC licence) -->
+          <button id="prev" aria-label="Previous song">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="19 20 9 12 19 4 19 20" /><line x1="5" x2="5" y1="19" y2="5" />
+            </svg>
+          </button>
+          <button id="next" aria-label="Next song">
+            <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"
+                 stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="5 4 15 12 5 20 5 4" /><line x1="19" x2="19" y1="5" y2="19" />
+            </svg>
+          </button>
+          <span id="counter"></span>
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  </div>
 
   <a id="user" target="_blank" rel="noopener" title="Open last.fm profile">
     <!-- Lucide "user" icon (ISC licence) -->
