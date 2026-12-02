@@ -333,9 +333,9 @@ function findSong(artist, track) {
   });
 }
 
-const lastfm = (method, params) => fetch('https://ws.audioscrobbler.com/2.0/?' + new URLSearchParams({
-  method, api_key: LASTFM_API_KEY, format: 'json', ...params
-})).then(r => r.json());
+// Goes through our worker, which adds the API key (src/worker.js)
+const lastfm = (method, params) => fetch('/api/lastfm?' + new URLSearchParams({ method, ...params }))
+  .then(r => r.json());
 
 let pollTimer = null;
 let lastSeen = null; // only react when the playing track *changes*, so manual skips aren't undone
@@ -393,7 +393,6 @@ $('splash').querySelector('form').onsubmit = async e => {
   const user = $('username').value.trim();
   const error = $('splash-error');
   if (!user) return (error.textContent = 'Enter your last.fm username, or skip.');
-  if (!LASTFM_API_KEY) return (error.textContent = 'Last.fm isn’t set up yet (missing API key in config.js).');
 
   $('use').disabled = true;
   error.textContent = '';

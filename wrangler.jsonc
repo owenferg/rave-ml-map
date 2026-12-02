@@ -1,7 +1,8 @@
 {
   "name": "rave-ml-map",
   "compatibility_date": "2025-06-01",
-  // Static site only: everything in public/ is served as-is
-  "assets": { "directory": "./public" },
+  // Static site in public/, plus a small worker that proxies Last.fm so the API key stays secret
+  "main": "src/worker.js",
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "routes": [{ "pattern": "rave.owenferg.com", "custom_domain": true }]
 }
