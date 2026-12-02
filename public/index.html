@@ -31,6 +31,8 @@
     .maplibregl-ctrl-attrib, .maplibregl-ctrl-attrib.maplibregl-compact { background: rgba(0,0,0,.6); border-radius: 0; }
     .maplibregl-ctrl-attrib a, .maplibregl-ctrl-attrib-inner { color: var(--muted); }
     .maplibregl-ctrl-attrib-button { filter: invert(1); }
+    /* Collapsed, it's just the round "i" button */
+    .maplibregl-ctrl-attrib.maplibregl-compact:not(.maplibregl-compact-show) { border-radius: 12px; }
 
     /* ---- Top-left: place name (floating) + Wikipedia page-preview card ---- */
     #place { position: absolute; top: 24px; left: 28px; width: 340px; max-width: calc(100vw - 48px); }
@@ -137,45 +139,45 @@
     @media (max-width: 700px) {
       #hud {
         position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
-        padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+        padding: 0 10px calc(10px + env(safe-area-inset-bottom));
       }
       #place, #player.wp-card { position: static; width: auto; max-width: none; }
-      #place h1 { margin: 0 4px 8px; font-size: 22px; line-height: 1.2; }
+      #place h1 { margin: 0 2px 6px; font-size: 18px; line-height: 1.2; }
 
       /* Wikipedia card and player join into one card */
       #wiki .wp-card { border-radius: 2px 2px 0 0; }
       #hud:has(#wiki:not(:empty)) #player { border-radius: 0 0 2px 2px; border-top: 1px solid var(--wp-border); }
 
-      /* Compact Wikipedia card: picture always down the right side, three lines of text */
+      /* Compact Wikipedia card: picture always down the right side, small text so more of it fits */
       #wiki .wp-card { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
       #wiki .wp-body { grid-column: 1; grid-row: 1; }
-      #wiki .wp-thumb-top, #wiki .wp-thumb-side { grid-column: 2; grid-row: 1; width: 92px; height: 0; min-height: 100%; }
-      #wiki .wp-footer { grid-column: 1 / -1; margin: 0 12px; padding: 6px 0 8px; font-size: 12px; }
-      #wiki .wp-brand { font-size: 13px; }
-      .wp-card .wp-extract { padding: 12px 12px 0; font-size: 13.5px; line-height: 1.5; max-height: calc(12px + 1.5em * 3); }
-      .wp-card.wp-empty .wp-extract { padding-bottom: 12px; }
+      #wiki .wp-thumb-top, #wiki .wp-thumb-side { grid-column: 2; grid-row: 1; width: 76px; height: 0; min-height: 100%; }
+      #wiki .wp-footer { grid-column: 1 / -1; margin: 0 10px; padding: 4px 0 5px; font-size: 11px; }
+      #wiki .wp-brand { font-size: 12px; }
+      .wp-card .wp-extract { padding: 8px 10px 0; font-size: 12px; line-height: 1.45; max-height: calc(8px + 1.45em * 6); }
+      .wp-card.wp-empty .wp-extract { padding-bottom: 8px; }
 
       /* Player: one row, with big tap targets on the right */
-      #cover { width: 76px; height: 76px; }
+      #cover { width: 60px; height: 60px; }
       #track {
         display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center;
-        column-gap: 4px; padding: 8px 6px 8px 12px;
+        column-gap: 2px; padding: 6px 4px 6px 10px;
       }
       #song, #artist, #album { grid-column: 1; }
-      #song { font-size: 16px; }
-      #artist { margin-top: 2px; }
-      #artist, #album { font-size: 13px; line-height: 1.45; }
+      #song { font-size: 14px; }
+      #artist { margin-top: 1px; }
+      #artist, #album { font-size: 12px; line-height: 1.35; }
       #controls { grid-column: 2; grid-row: 1 / span 3; margin: 0; padding: 0; border: none; }
-      #controls button { width: 44px; height: 44px; }
-      #controls svg { width: 20px; height: 20px; }
-      #counter { margin-right: 4px; font-size: 12px; }
+      #controls button { width: 40px; height: 40px; }
+      #controls svg { width: 17px; height: 17px; }
+      #counter { margin-right: 2px; font-size: 11px; }
 
       /* last.fm sits alone in the top-right corner */
       #user {
-        top: calc(12px + env(safe-area-inset-top)); right: 12px; gap: 8px;
-        padding: 5px 12px 5px 8px; border-width: 1.5px; font-size: 15px;
+        top: calc(10px + env(safe-area-inset-top)); right: 10px; gap: 6px;
+        padding: 4px 10px 4px 7px; border-width: 1.5px; font-size: 13px;
       }
-      #user svg { width: 18px; height: 18px; }
+      #user svg { width: 15px; height: 15px; }
 
       /* Keep the map attribution above the sheet instead of over the controls */
       .maplibregl-ctrl-bottom-right, .maplibregl-ctrl-bottom-left { bottom: var(--hud-height, 0px); }

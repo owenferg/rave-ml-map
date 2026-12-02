@@ -84,6 +84,13 @@ const map = new maplibregl.Map({
   attributionControl: { compact: true }
 });
 
+// Attribution starts collapsed to its "i" button (MapLibre opens it on load); tap to expand
+map.on('load', () => {
+  const attrib = map.getContainer().querySelector('.maplibregl-ctrl-attrib');
+  attrib?.classList.add('maplibregl-compact');
+  attrib?.classList.remove('maplibregl-compact-show');
+});
+
 map.on('style.load', () => {
   map.setProjection({ type: 'globe' });
   map.setSky({
