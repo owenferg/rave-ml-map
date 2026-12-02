@@ -242,8 +242,18 @@ function padding() {
     // Panels are on the left: keep the place to their right
     return { top: 60, right: 60, bottom: 60, left: Math.max(place.right, player.right) + 60 };
   }
-  return { top: place.bottom + 24, right: 24, bottom: window.innerHeight - player.top + 24, left: 24 };
+  // Phones: the song sheet runs along the bottom, the last.fm chip sits top-right
+  const user = $('user').getBoundingClientRect();
+  return { top: Math.max(user.bottom, 0) + 24, right: 24, bottom: window.innerHeight - place.top + 24, left: 24 };
 }
+
+// Phones: lift the map attribution above the song sheet (its height changes with each song)
+function liftAttribution() {
+  const sheet = window.innerWidth > 700 ? 0 : window.innerHeight - $('place').getBoundingClientRect().top;
+  document.documentElement.style.setProperty('--hud-height', sheet + 'px');
+}
+new ResizeObserver(liftAttribution).observe($('place'));
+window.addEventListener('resize', liftAttribution);
 
 async function go(i) {
   if (i < 0 || i >= PLAYLIST.length) return;
